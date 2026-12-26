@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.20)
+project(tuersteuerung C CXX)
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)
+endif()
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+option(ABDECKUNG "Codeabdeckung mit gcov messen" OFF)
+option(SANITIZER "Speicher- und Überlauffehler zur Laufzeit melden" OFF)
+
+add_library(tuer STATIC src/tuer.c)
+target_include_directories(tuer PUBLIC include)
+target_compile_options(tuer PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+if(ABDECKUNG)
+  target_compile_options(tuer PRIVATE --coverage -O0)
+  target_link_options(tuer PUBLIC --coverage)
+endif()
+
+include(FetchContent)
+FetchContent_Declare(googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz
+  URL_HASH SHA256=65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+add_executable(tuer_tests tests/tuer_test.cpp tests/motor_reihenfolge_test.cpp)
+target_link_libraries(tuer_tests PRIVATE tuer GTest::gmock_main)
+target_compile_options(tuer_tests PRIVATE -Wall -Wextra -Werror)
+if(SANITIZER)
+  target_compile_options(tuer PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=all)
+  target_compile_options(tuer_tests PRIVATE -fsanitize=address,undefined)
+  target_link_options(tuer_tests PRIVATE -fsanitize=address,undefined)
+endif()
+if(MINGW)
+  target_link_options(tuer_tests PRIVATE -static)
+endif()
+
+enable_testing()
+include(GoogleTest)
+gtest_discover_tests(tuer_tests)

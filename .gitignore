@@ -1,0 +1,4 @@
+build*/
+GUIDE_*.md
+.idea/
+.vscode/
