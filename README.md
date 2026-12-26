@@ -13,6 +13,7 @@ nicht vorkommen: Zeitzähler mit Überlauf, Endschalter, blockierter Motor, Null
 | Abdeckung von `src/tuer.c` | 100 % der Zeilen, 96 % der Zweige |
 | Gegenprobe | 17 eingebaute Fehler, 17 gefunden |
 | Übersetzung | ohne Warnungen mit `-Wall -Wextra -Wpedantic -Wconversion -Wshadow` |
+| Pipeline | grün, mit Speicher- und Überlaufprüfung (AddressSanitizer, UBSan) und statischer Analyse (cppcheck) |
 
 ## Aufbau
 - `SPEZIFIKATION.md`: Anforderungen REQ-01 bis REQ-14
